@@ -1,0 +1,24 @@
+# Secrets - NEVER commit these
+nodes.txt
+**/nodes.txt
+**/nodes.json
+**/egress.json
+**/config.yaml
+**/pool.json
+**/code-jp-*.txt
+**/subscription.yaml
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*
+
+# Runtime data
+**/venv/
+**/cache/
+**/tmp/
+**/profile-*/
+**/results/
+**/frames/
+*.mp4
+*.png
+*.log
+__pycache__/
+*.pyc

@@ -1,0 +1,92 @@
+[
+  {
+    "slot": 1,
+    "account": "your-account-1@example.com",
+    "node_name": "🇯🇵日本高速02|CTCU|0.5x",
+    "type": "vless",
+    "delay_ms": 786,
+    "exit_ip": "x.x.x.x",
+    "camoufox_profile": "jp-1",
+    "singbox_port": 18201,
+    "status": "ready-unassigned",
+    "login_method": "verification-code"
+  },
+  {
+    "slot": 2,
+    "account": "your-account-2@example.com",
+    "node_name": "🇯🇵日本高速03|CTCU|0.5x",
+    "type": "vless",
+    "delay_ms": 795,
+    "exit_ip": "x.x.x.x",
+    "camoufox_profile": "jp-2",
+    "singbox_port": 18202,
+    "status": "ready-unassigned",
+    "login_method": "verification-code"
+  },
+  {
+    "slot": 3,
+    "account": null,
+    "node_name": "🇯🇵日本高速01|CTCU|0.5x",
+    "type": "vless",
+    "delay_ms": 820,
+    "exit_ip": "x.x.x.x",
+    "camoufox_profile": "jp-3",
+    "singbox_port": 18203,
+    "status": "ready-unassigned"
+  },
+  {
+    "slot": 4,
+    "account": null,
+    "node_name": "🇯🇵日本高速04|BGP|CUCM",
+    "type": "vless",
+    "delay_ms": 963,
+    "exit_ip": "x.x.x.x",
+    "camoufox_profile": "jp-4",
+    "singbox_port": 18204,
+    "status": "ready-unassigned"
+  },
+  {
+    "slot": 5,
+    "account": null,
+    "node_name": "🇯🇵日本高速05|BGP|CUCM",
+    "type": "vless",
+    "delay_ms": 1011,
+    "exit_ip": "x.x.x.x",
+    "camoufox_profile": "jp-5",
+    "singbox_port": 18205,
+    "status": "ready-unassigned"
+  },
+  {
+    "slot": 6,
+    "account": null,
+    "node_name": "🇯🇵日本高速02|BGP|CUCM",
+    "type": "vless",
+    "delay_ms": 1053,
+    "exit_ip": "x.x.x.x",
+    "camoufox_profile": "jp-6",
+    "singbox_port": 18206,
+    "status": "ready-unassigned"
+  },
+  {
+    "slot": 7,
+    "account": null,
+    "node_name": "🇯🇵日本高速03|BGP|CUCM",
+    "type": "vless",
+    "delay_ms": 1055,
+    "exit_ip": "x.x.x.x",
+    "camoufox_profile": "jp-7",
+    "singbox_port": 18207,
+    "status": "ready-unassigned"
+  },
+  {
+    "slot": 8,
+    "account": null,
+    "node_name": "🇯🇵日本高速01|BGP|CUCM",
+    "type": "vless",
+    "delay_ms": 1338,
+    "exit_ip": "x.x.x.x",
+    "camoufox_profile": "jp-8",
+    "singbox_port": 18208,
+    "status": "ready-unassigned"
+  }
+]
