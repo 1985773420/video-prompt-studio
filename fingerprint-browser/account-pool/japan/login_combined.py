@@ -1,3 +1,7 @@
+# DEPRECATED 2026-12-09 (Phase 2/3): superseded by daemon.py
+# (send_code / enter_code commands) via daemon_client.py. Do NOT run: it
+# opens its own Camoufox browser on the account profile and will collide
+# with the resident daemon's profile lock. Kept for reference only.
 import os, sys, time, re
 import os
 _FB = os.path.join(os.environ.get("VIDEO_PROMPT_STUDIO_HOME", os.path.expanduser("~/video-prompt-studio")), "fingerprint-browser")

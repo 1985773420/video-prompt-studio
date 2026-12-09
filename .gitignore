@@ -22,3 +22,29 @@ nodes.txt
 *.log
 __pycache__/
 *.pyc
+
+# Daemon runtime - sockets, logs, pids, watchdog state
+**/run/
+*.sock
+
+# Session backups - contain live Muse session cookies, NEVER commit
+**/profile-backups/
+*.tar.gz
+**/*storage-state*.json
+**/*storage_state*.json
+
+# Login state/result files, per-slot login configs, pool notes
+**/login-*-status.json
+**/login-*-result.json
+**/slot*-login-*.json
+**/slot*-*.json
+**/pool.md
+
+# Real fingerprint files (per-account device presets) - only .example ships
+**/fingerprint.json
+
+# Per-slot dial scripts - contain real node server/UUID
+**/dial_slot*.py
+
+# Sing-box login configs are covered by **/slot*-*.json above
+# (they contain node parameters - never commit them)

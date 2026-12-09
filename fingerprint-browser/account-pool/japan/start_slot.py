@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# DEPRECATED 2026-12-09: superseded by the per-slot fresh-token dial
+# scripts dial_slot1_vg07.py / dial_slot2_vg37.py / dial_slot3_vg41.py.
+# This version also checks the exit IP via ifconfig.me with an exact-IP
+# match, which is known-bad (exit IPs rotate inside the provider pool;
+# ifconfig.me returns empty through a working proxy). Do NOT run.
 import json, subprocess, time, os, sys, urllib.parse
 import os
 import os
