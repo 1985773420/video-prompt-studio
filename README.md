@@ -31,6 +31,7 @@
 | `replica-pack/视频提示词生成空间复刻包-v4.md` | 更早一版复刻包（保留对照）；新部署请用 v6 |
 | `replica-pack/视频提示词生成空间复刻包-v3.md` | 更早一版复刻包（保留对照）；新部署请用 v6 |
 | `space/ACTIONS.md` | 线上空间实测 action 清单（2026-12-10，70 个 action，按功能分组，含 8 个核心 action 的请求参数；无 remotePool action） |
+| `space/UI_DESIGN.md` | 空间 UI 设计与功能联动说明（2026-12-10 实测：7 个胶囊页签、Liquid Glass token、润色→生成→画布→抽卡→成片链路、镜头节点剖面、账号池面板与向导位置） |
 | `account-pool/PHASE1_REPORT.md`、`PHASE2_REPORT.md`、`PHASE3_REPORT.md`、`PHASE4_HOST_REPORT.md`、`PHASE5_REPORT.md` | 守护进程落地的五份验证报告：修误判+固定指纹+快照、守护进程、空间改守护进程客户端、派发迁移+串行化、调度器 Phase A |
 | `account-pool/POOL_SCHEDULING_DESIGN.md` | >5 账号调度设计：自适应 MAX_ACTIVE、排队等待、LRU 驱逐、故障退避 |
 | `account-pool/login-research-20261209.md` | 登录方案调研：为什么放弃 CDP 接管、为什么选守护进程、备选 AdsPower 对比 |
