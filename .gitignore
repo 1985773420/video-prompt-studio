@@ -45,6 +45,10 @@ __pycache__/
 
 # Per-slot dial scripts - contain real node server/UUID
 **/dial_slot*.py
+# 例外：以下两份是已脱敏的拨号脚本模板（仅含 YOUR_NODE_* 占位符，无真实节点参数），
+# 随仓库一并提交作参考；真实拨号脚本仍只放本地，绝不进 Git。
+!fingerprint-browser/account-pool/japan/dial_slot4_jp04.py
+!fingerprint-browser/account-pool/japan/dial_slot5_jp05.py
 
 # Sing-box login configs are covered by **/slot*-*.json above
 # (they contain node parameters - never commit them)

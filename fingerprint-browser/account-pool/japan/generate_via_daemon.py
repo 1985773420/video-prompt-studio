@@ -7,9 +7,17 @@ collide with the resident daemon's profile lock. This script opens NO
 browser: every page operation goes through the slot daemon's Unix socket
 (daemon_client protocol), and the daemon's main page does the work.
 
-Flow:
-  1. flock run/daemon-jp-N.generate.lock (non-blocking; a second
-     generation on the same slot exits immediately, never queues)
+Flow (Phase 5A scheduler):
+  0. if the slot daemon is down, wake it via daemon_manager.py wake
+     (memory-gated: MemAvailable >= 600MB and active < MAX_ACTIVE;
+     LRU eviction of a warm-idle on-demand daemon first). A memory /
+     at-cap refusal means QUEUE and retry every 30s for up to
+     --queue-timeout-mins (default 10); on timeout the queue item
+     stays QUEUED (exit 4), it is NOT marked failed.
+  1. flock run/daemon-jp-N.generate.lock -- queue-wait, not fail-fast:
+     if the slot is busy, wait and retry every --queue-poll-secs
+     (default 30s) for up to --queue-timeout-mins (default 10 min);
+     on timeout exit 4 with stage queue-timeout (item stays queued).
   2. check_session            -> abort unless logged in
   3. goto muse.ai chat home   -> snapshot pre-existing video srcs
   4. send_prompt {text}       -> daemon fills the chat input + Enter
@@ -48,7 +56,10 @@ Usage:
       --no-send [--timeout-mins 5] [--expected-secs 3]   # resume only
 
 Exit: 0 on verified success, 2 on failure (final JSON on stdout
-explains the stage), 3 if another generation already holds the slot lock.
+explains the stage), 3 if another generation already holds the slot lock
+(legacy; the queue-wait below normally prevents this), 4 on
+queue-timeout -- the queue item stays QUEUED and must be retried later,
+it is NOT a failure.
 """
 import argparse, fcntl, json, os, socket, subprocess, sys, time
 
@@ -158,6 +169,12 @@ def main():
                     help="local image file to attach to the composer before "
                          "sending (splice anchor: previous shot's last "
                          "frame); skipped in --no-send mode")
+    ap.add_argument("--queue-timeout-mins", type=float, default=10,
+                    help="Phase 5A: how long to wait in the queue (slot "
+                         "busy or wake refused for memory) before giving "
+                         "up with exit 4 (item stays QUEUED, not failed)")
+    ap.add_argument("--queue-poll-secs", type=float, default=30,
+                    help="Phase 5A: retry interval while queued")
     a = ap.parse_args()
 
     t0 = time.time()
@@ -175,19 +192,31 @@ def main():
         print(json.dumps(d, ensure_ascii=False), flush=True)
         return 2
 
-    # --- slot generation lock (non-blocking; never queue) ---
+    # --- slot generation lock (Phase 5A: QUEUE-WAIT, not fail-fast) ---
+    # If the slot is busy, wait and retry every --queue-poll-secs for up
+    # to --queue-timeout-mins. On timeout the queue item stays QUEUED
+    # (exit 4) -- it is NOT a failure and must be retried later.
     os.makedirs(RUN_DIR, exist_ok=True)
     lock_path = os.path.join(RUN_DIR, f"daemon-jp-{a.slot}.generate.lock")
     lock_f = open(lock_path, "w")
-    try:
-        fcntl.flock(lock_f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        d = {"ok": False, "slot": a.slot, "stage": "lock",
-             "error": f"slot {a.slot} already has a generation running "
-                      f"(lock {lock_path}); not queued",
-             "elapsed_secs": 0}
-        print(json.dumps(d, ensure_ascii=False), flush=True)
-        return 3
+    queue_deadline = time.time() + a.queue_timeout_mins * 60
+    while True:
+        try:
+            fcntl.flock(lock_f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            break
+        except BlockingIOError:
+            if time.time() >= queue_deadline:
+                d = {"ok": False, "slot": a.slot, "stage": "queue-timeout",
+                     "error": f"slot {a.slot} stayed busy for "
+                              f"{a.queue_timeout_mins} min; queue item stays "
+                              f"QUEUED (not failed) -- retry later",
+                     "elapsed_secs": round(time.time() - t0, 1)}
+                print(json.dumps(d, ensure_ascii=False), flush=True)
+                return 4
+            progress("queued", reason=f"slot {a.slot} busy; waiting in queue",
+                     waited_secs=round(time.time() - t0, 1),
+                     queue_timeout_mins=a.queue_timeout_mins)
+            time.sleep(a.queue_poll_secs)
     lock_f.write(f"pid={os.getpid()} started={time.strftime('%Y-%m-%d %H:%M:%S')}\n")
     lock_f.flush()
     # Daemon-side generation owner (Phase 4 fix): every page-mutating
@@ -223,6 +252,53 @@ def main():
         if not prompt.strip():
             return fail("prompt", "prompt file is empty")
         progress("prompt-loaded", prompt_chars=len(prompt))
+
+        # 0. slot daemon reachable? A cold on-demand slot is woken here
+        # under the scheduler rules (daemon_manager.py wake: memory-gated
+        # >=600MB, active < MAX_ACTIVE, LRU eviction first). A memory /
+        # at-cap refusal means QUEUE and retry, not failure; any other
+        # wake failure (proxy not listening / daemon not responding)
+        # fails the run and the slot goes to 15-min backoff (space-side).
+        def daemon_reachable():
+            try:
+                call_daemon(a.slot, "status", {}, timeout=30)
+                return True
+            except Exception:
+                return False
+
+        if not daemon_reachable():
+            wake_deadline = time.time() + a.queue_timeout_mins * 60
+            woke = False
+            while time.time() < wake_deadline:
+                r = subprocess.run(
+                    [sys.executable, os.path.join(JAPAN, "daemon_manager.py"),
+                     "wake", str(a.slot), "--idle-timeout-mins", "30"],
+                    capture_output=True, text=True, timeout=180)
+                if r.returncode == 0 and daemon_reachable():
+                    woke = True
+                    break
+                out = ((r.stdout or "") + " " + (r.stderr or "")).strip()
+                out = " ".join(out.split())[:300]
+                if ("memory" in out or "at-cap" in out
+                        or "REFUSED" in out):
+                    progress("queued",
+                             reason="wake refused (memory/at-cap); "
+                                    "waiting for a slot to free",
+                             detail=out[:200],
+                             waited_secs=round(time.time() - t0, 1),
+                             queue_timeout_mins=a.queue_timeout_mins)
+                    time.sleep(a.queue_poll_secs)
+                    continue
+                return fail("wake", f"daemon wake failed: {out}")
+            if not woke:
+                d = {"ok": False, "slot": a.slot, "stage": "queue-timeout",
+                     "error": f"slot {a.slot} could not be woken within "
+                              f"{a.queue_timeout_mins} min (memory/at-cap); "
+                              f"queue item stays QUEUED (not failed)",
+                     "elapsed_secs": round(time.time() - t0, 1)}
+                print(json.dumps(d, ensure_ascii=False), flush=True)
+                return 4
+            progress("slot-woken", slot=a.slot)
 
         # 1. session check
         try:

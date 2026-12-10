@@ -1,0 +1,137 @@
+{
+  "_comment": "Camoufox 池代理节点清单（2026-12-09 实测：22/26 端口 SOCKS5 可连；每节点按需绑定一个 worker）",
+  "_usage": "POST /admin/scale {\"action\":\"up\",\"count\":1,\"prewarm\":false,\"proxy\":\"<proxy_url>\"} 或直接 POST /open 带 X-Proxy: <proxy_url>",
+  "server_host": "YOUR_PROXY_HOST",
+  "nodes": [
+    {
+      "name": "日本丨DRTˣ²",
+      "port": 21009,
+      "proxy": "socks5://YOUR_PROXY_HOST:21009"
+    },
+    {
+      "name": "日本丨MIXˣ²",
+      "port": 21010,
+      "proxy": "socks5://YOUR_PROXY_HOST:21010"
+    },
+    {
+      "name": "日本丨BGPˣ²",
+      "port": 21011,
+      "proxy": "socks5://YOUR_PROXY_HOST:21011"
+    },
+    {
+      "name": "日本丨IEPLˣ³",
+      "port": 21012,
+      "proxy": "socks5://YOUR_PROXY_HOST:21012"
+    },
+    {
+      "name": "日本高速01|CTCU|0.5x",
+      "port": 22001,
+      "proxy": "socks5://YOUR_PROXY_HOST:22001"
+    },
+    {
+      "name": "日本高速02|CTCU|0.5x",
+      "port": 22002,
+      "proxy": "socks5://YOUR_PROXY_HOST:22002"
+    },
+    {
+      "name": "日本高速03|CTCU|0.5x",
+      "port": 22003,
+      "proxy": "socks5://YOUR_PROXY_HOST:22003"
+    },
+    {
+      "name": "日本高速01|BGP|CUCM",
+      "port": 22017,
+      "proxy": "socks5://YOUR_PROXY_HOST:22017"
+    },
+    {
+      "name": "日本高速02|BGP|CUCM",
+      "port": 22018,
+      "proxy": "socks5://YOUR_PROXY_HOST:22018"
+    },
+    {
+      "name": "日本高速03|BGP|CUCM",
+      "port": 22019,
+      "proxy": "socks5://YOUR_PROXY_HOST:22019"
+    },
+    {
+      "name": "日本高速04|BGP|CUCM",
+      "port": 22020,
+      "proxy": "socks5://YOUR_PROXY_HOST:22020"
+    },
+    {
+      "name": "日本高速05|BGP|CUCM",
+      "port": 22021,
+      "proxy": "socks5://YOUR_PROXY_HOST:22021"
+    },
+    {
+      "name": "日本专线01|BGP|流媒体",
+      "port": 22034,
+      "proxy": "socks5://YOUR_PROXY_HOST:22034"
+    },
+    {
+      "name": "日本专线02|BGP|流媒体",
+      "port": 22035,
+      "proxy": "socks5://YOUR_PROXY_HOST:22035"
+    },
+    {
+      "name": "日本专线03|BGP|流媒体",
+      "port": 22036,
+      "proxy": "socks5://YOUR_PROXY_HOST:22036"
+    },
+    {
+      "name": "日本专线04|BGP|流媒体",
+      "port": 22037,
+      "proxy": "socks5://YOUR_PROXY_HOST:22037"
+    },
+    {
+      "name": "日本 01 | 高级专线",
+      "port": 23005,
+      "proxy": "socks5://YOUR_PROXY_HOST:23005"
+    },
+    {
+      "name": "日本 02 | 高级专线",
+      "port": 23006,
+      "proxy": "socks5://YOUR_PROXY_HOST:23006"
+    },
+    {
+      "name": "日本 03 | 高级专线",
+      "port": 23007,
+      "proxy": "socks5://YOUR_PROXY_HOST:23007"
+    },
+    {
+      "name": "日本 04 | 高级专线",
+      "port": 23008,
+      "proxy": "socks5://YOUR_PROXY_HOST:23008"
+    },
+    {
+      "name": "日本 05 | 高级专线",
+      "port": 23009,
+      "proxy": "socks5://YOUR_PROXY_HOST:23009"
+    },
+    {
+      "name": "日本 06 | 高级专线",
+      "port": 23010,
+      "proxy": "socks5://YOUR_PROXY_HOST:23010"
+    },
+    {
+      "name": "日本 07 | 高级专线",
+      "port": 23011,
+      "proxy": "socks5://YOUR_PROXY_HOST:23011"
+    },
+    {
+      "name": "日本 08 | 高级专线",
+      "port": 23012,
+      "proxy": "socks5://YOUR_PROXY_HOST:23012"
+    },
+    {
+      "name": "日本 09 | 高级专线（已验证可访问 Google）",
+      "port": 23013,
+      "proxy": "socks5://YOUR_PROXY_HOST:23013"
+    },
+    {
+      "name": "日本 10 | 高级专线",
+      "port": 23014,
+      "proxy": "socks5://YOUR_PROXY_HOST:23014"
+    }
+  ]
+}

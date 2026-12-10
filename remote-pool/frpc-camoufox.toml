@@ -1,0 +1,18 @@
+# frp 客户端配置样例：把本机网关 127.0.0.1:8080 映射到公网
+# 使用：frpc.exe -c frpc-camoufox.toml
+serverAddr = "8.137.162.154"
+serverPort = 1210
+user = "YOUR_FRP_USER"
+loginFailExit = false
+
+transport.heartbeatInterval = 10
+transport.heartbeatTimeout = 60
+
+[[proxies]]
+type = "tcp"
+name = "camoufox-pool"
+localIP = "127.0.0.1"
+localPort = 8080
+remotePort = 14266
+transport.useEncryption = true
+transport.useCompression = true

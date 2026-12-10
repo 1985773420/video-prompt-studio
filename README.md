@@ -5,8 +5,10 @@
 空间内直接生成视频、无限画布按镜头抽卡）+ 多账号指纹浏览器派发池
 （订阅导入、测延迟、一账号一代理、验证码登录、自动派发、取回并合并到画布）。
 
-> 诚实说明：代码、脚本、提示词、操作步骤都在这里，可以完整复刻。
-> 但有三样东西复刻不了、必须用你自己的：① 你自己的 Muse 账号
+> 诚实说明：代码、脚本、提示词、操作步骤都在这里，可以完整复刻；
+> 但仓库里是复刻包（复现空间的完整构建说明）+ 宿主机与远程池的部署代码，
+> 不是托管空间源码的直接导出。
+> 有三样东西复刻不了、必须用你自己的：① 你自己的 Muse 账号
 > （每个账号每周免费视频额度有限）；② 你自己的代理订阅（节点、流量是你买的）；
 > ③ 你的电脑/主机资源（4 核 8GB 主机同时开 2-3 个浏览器是上限）。
 > 另外多账号绕额度不是 Muse 官方支持的用法，有被限流/锁号的风险，
@@ -16,19 +18,22 @@
 
 | 路径 | 是什么 |
 |---|---|
-| `replica-pack/视频提示词生成空间复刻包-v4.md` | 复刻空间的完整指令（最新）：把里面的文字发给自己的 Muse，就能建出同款空间；v4 新增守护进程架构（登录与派发走每账号常驻守护进程） |
-| `replica-pack/视频提示词生成空间复刻包-v3.md` | 上一版复刻包（保留对照）；新部署请用 v4 |
-| `account-pool/PHASE1_REPORT.md`、`PHASE2_REPORT.md`、`PHASE3_REPORT.md`、`PHASE4_HOST_REPORT.md` | 守护进程落地的四份验证报告：修误判+固定指纹+快照、守护进程、空间改守护进程客户端、派发迁移+串行化 |
+| `replica-pack/视频提示词生成空间复刻包-v5.md` | 复刻空间的完整指令（最新）：把里面的文字发给自己的 Muse，就能建出同款空间；v5 新增 Worker 监控页签、看门狗自动重拨、调度器 Phase A |
+| `replica-pack/视频提示词生成空间复刻包-v4.md` | 上一版复刻包（保留对照）；新部署请用 v5 |
+| `replica-pack/视频提示词生成空间复刻包-v3.md` | 更早一版复刻包（保留对照）；新部署请用 v5 |
+| `account-pool/PHASE1_REPORT.md`、`PHASE2_REPORT.md`、`PHASE3_REPORT.md`、`PHASE4_HOST_REPORT.md`、`PHASE5_REPORT.md` | 守护进程落地的五份验证报告：修误判+固定指纹+快照、守护进程、空间改守护进程客户端、派发迁移+串行化、调度器 Phase A |
+| `account-pool/POOL_SCHEDULING_DESIGN.md` | >5 账号调度设计：自适应 MAX_ACTIVE、排队等待、LRU 驱逐、故障退避 |
 | `account-pool/login-research-20261209.md` | 登录方案调研：为什么放弃 CDP 接管、为什么选守护进程、备选 AdsPower 对比 |
 | `account-pool/POOL_CANVAS_BRIDGE.md` | 账号池 ↔ 无限画布的桥接设计 |
 | `account-pool/ONBOARDING_DESIGN.md` | 单人部署 5 步上手向导设计 + 指纹浏览器对比 |
 | `account-pool/pool.json.example` | 账号池模板（一账号一节点一出口 IP） |
-| `fingerprint-browser/` | Camoufox 安装、订阅解析、测速、登录、派发、取回脚本 |
+| `fingerprint-browser/` | Camoufox 安装、订阅解析、测速、登录、派发、取回脚本（含 `pool_status.py` 池状态、`dial_slot4_jp04.py` / `dial_slot5_jp05.py` 拨号脚本模板，仅含占位符） |
+| `remote-pool/` | 远程 Camoufox 浏览器池部署：网关（`camoufox_gateway.py`）、单实例 worker、客户端 SDK、frp 隧道模板、`API.md`、26 节点结构示例（`nodes.json.example`） |
 | `video-jobs/job-3/` | 一个完整实例：10 秒金毛雪地一镜到底，三段分账号生成再拼接 |
 
 ## 第 1 步：建空间（5 分钟）
 
-1. 打开 `replica-pack/视频提示词生成空间复刻包-v4.md`，把里面的整段指令
+1. 打开 `replica-pack/视频提示词生成空间复刻包-v5.md`，把里面的整段指令
    粘贴给自己的 Muse 发送。
 2. Muse 会建出「视频提示词生成空间」：提示词库 205 条、68 位作者、13 个类别，
    导入后核对总数是 205 条。
@@ -72,7 +77,7 @@ python3 fingerprint-browser/singbox/test_speed.py
   800ms 左右就是这台主机的基线。
 - 同服务器不同名的节点出口 IP 可能相同，不算两个独立 IP，分配时按出口 IP 去重。
 
-## 第 4 步：加账号、登录（守护进程架构，v4）
+## 第 4 步：加账号、登录（守护进程架构 v4 + 调度器 Phase A v5）
 
 一个账号占一个槽位：`pool.json` 里按延迟从快到慢填，
 一账号一 Profile 一代理一出口 IP，不混用。每个账号由一个常驻守护进程
@@ -104,7 +109,7 @@ python3 daemon_client.py 1 enter_code '{"code": "123456"}'  # 码只用一次，
 - 登录成功立即备份 Profile：`python3 snapshot_profiles.py`（tar 包
   + storage_state，权限 600，只存本机，绝不提交）。
 
-## 第 5 步：派发、取回、合并到画布（守护进程架构，v4）
+## 第 5 步：派发、取回、合并到画布（守护进程架构 v4 + 调度器 Phase A v5）
 
 ```bash
 cd fingerprint-browser/account-pool/japan
@@ -146,6 +151,25 @@ ffmpeg -f concat -safe 0 -i list.txt -c copy final-10s.mp4
   用真实验证码走完发码→输码全程（按设计不主动发码测试，下次有账号
   真实掉线时验证）。
 
+### v5 新增：调度器 Phase A、看门狗自动重拨、Worker 监控
+
+- 调度器 Phase A（`account-pool/PHASE5_REPORT.md`、`POOL_SCHEDULING_DESIGN.md`）：
+  自适应 MAX_ACTIVE（可用内存 ≥600MB 才能唤醒，上限 6）、排队等待
+  （flock 拿不到锁时每 30 秒重试、最长 10 分钟，超时保留队列项）、
+  LRU 驱逐（不碰常驻槽位 1、2）、故障退避（连续失败 2 次退避 15 分钟）。
+  宿主机侧已实测，空间侧队列完整生命周期仍待下一次真实派发验证。
+- 看门狗自动重拨（`daemon_watchdog.py`）：宿主机重启后，守护进程掉线
+  且代理端口不监听时自动重拨代理再重启守护进程；2026-12-09 的 3 次
+  重启均实测恢复成功。
+- Worker 监控已合并进提示词空间（新增「Worker 监控」页签）：远程
+  Camoufox 浏览器池（池 A 新网关上限 40、池 B 已更新上限 20）的监控 +
+  管理 + 26 节点快绑；部署代码在 `remote-pool/`。B 池管理接口已实测
+  可用（扩容 added=1、释放 released=1）。会话操作（打开 URL、截图、
+  关闭会话）明确不做。
+- 账号 2 已换到订阅内最快的 CTCU 日本节点（日本高速02）；账号 4/5
+  拨号与指纹预设就绪，仍缺登录邮箱，且 4 号预分配节点已死、登录前
+  需先换空闲节点。
+
 ## 派发规则
 
 - 2 个以上账号在线：自动并行轮流分，分配记在分段和卡片上。
@@ -154,6 +178,7 @@ ffmpeg -f concat -safe 0 -i list.txt -c copy final-10s.mp4
 - 一镜到底的衔接靠文字锚点：下一段提示词写明上一段的结尾状态，
   不要指望跨账号传上一段视频文件。
 - 主机 4 核 8GB 时同时开 2-3 个浏览器是上限，多了排队。
+- 内存不足时 on-demand 槽位排队等待（最多 10 分钟），不要绕开内存门槛强行唤醒。
 
 ## 安全提醒
 
