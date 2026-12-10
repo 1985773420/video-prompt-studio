@@ -14,13 +14,23 @@
 > 另外多账号绕额度不是 Muse 官方支持的用法，有被限流/锁号的风险，
 > 请自己评估，生成时别在额度报错后立刻换号重发同一提示词。
 
+## 版本历史
+
+- **v6（2026-12-10）**：Worker 监控从空间彻底移除（页签、11 个 remotePool action、三张表与两池 API Key 全清）；账号 2 自 16:50 CST 起 BLOCKED（订阅凭证被拒，换节点无效，需重新拉取订阅）；账号 4/5 仍缺登录邮箱；新增线上 action 清单 `space/ACTIONS.md`（实测 70 个 action，无 remotePool）；新增局域网部署方向（Linux 192.168.1.249 只跑 web，Windows 192.168.1.209 跑订阅导入/转 SOCKS5 + AliasMode + 调度器）。`remote-pool/` 只剩独立网关部署代码，不再被空间监控。
+- **v5（2026-12-10）**：Worker 监控合并进提示词空间（已于 v6 移除）、调度器 Phase A、看门狗自动重拨、账号 2 换 CTCU 节点、账号 4/5 入池准备、远程池部署。
+- **v4（2026-12-09）**：守护进程架构（会话保鲜 + 固定指纹 + 常驻守护进程），派发迁移与串行化。
+- **v3（2026-12-08）**：空间内直接生成视频、无限画布（按镜头抽卡）。
+- **v2（2026-12-08）**：逆向工坊、防超时修复。
+
 ## 目录
 
 | 路径 | 是什么 |
 |---|---|
-| `replica-pack/视频提示词生成空间复刻包-v5.md` | 复刻空间的完整指令（最新）：把里面的文字发给自己的 Muse，就能建出同款空间；v5 新增 Worker 监控页签、看门狗自动重拨、调度器 Phase A |
-| `replica-pack/视频提示词生成空间复刻包-v4.md` | 上一版复刻包（保留对照）；新部署请用 v5 |
-| `replica-pack/视频提示词生成空间复刻包-v3.md` | 更早一版复刻包（保留对照）；新部署请用 v5 |
+| `replica-pack/视频提示词生成空间复刻包-v6.md` | 复刻空间的完整指令（最新）：把里面的文字发给自己的 Muse，就能建出同款空间；v6 移除 Worker 监控、更新账号 2 BLOCKED 与订阅凭证故障、新增线上 action 清单与局域网部署方向 |
+| `replica-pack/视频提示词生成空间复刻包-v5.md` | 上一版复刻包（保留对照，Worker 监控部分已作废）；新部署请用 v6 |
+| `replica-pack/视频提示词生成空间复刻包-v4.md` | 更早一版复刻包（保留对照）；新部署请用 v6 |
+| `replica-pack/视频提示词生成空间复刻包-v3.md` | 更早一版复刻包（保留对照）；新部署请用 v6 |
+| `space/ACTIONS.md` | 线上空间实测 action 清单（2026-12-10，70 个 action，按功能分组，含 8 个核心 action 的请求参数；无 remotePool action） |
 | `account-pool/PHASE1_REPORT.md`、`PHASE2_REPORT.md`、`PHASE3_REPORT.md`、`PHASE4_HOST_REPORT.md`、`PHASE5_REPORT.md` | 守护进程落地的五份验证报告：修误判+固定指纹+快照、守护进程、空间改守护进程客户端、派发迁移+串行化、调度器 Phase A |
 | `account-pool/POOL_SCHEDULING_DESIGN.md` | >5 账号调度设计：自适应 MAX_ACTIVE、排队等待、LRU 驱逐、故障退避 |
 | `account-pool/login-research-20261209.md` | 登录方案调研：为什么放弃 CDP 接管、为什么选守护进程、备选 AdsPower 对比 |
@@ -28,12 +38,12 @@
 | `account-pool/ONBOARDING_DESIGN.md` | 单人部署 5 步上手向导设计 + 指纹浏览器对比 |
 | `account-pool/pool.json.example` | 账号池模板（一账号一节点一出口 IP） |
 | `fingerprint-browser/` | Camoufox 安装、订阅解析、测速、登录、派发、取回脚本（含 `pool_status.py` 池状态、`dial_slot4_jp04.py` / `dial_slot5_jp05.py` 拨号脚本模板，仅含占位符） |
-| `remote-pool/` | 远程 Camoufox 浏览器池部署：网关（`camoufox_gateway.py`）、单实例 worker、客户端 SDK、frp 隧道模板、`API.md`、26 节点结构示例（`nodes.json.example`） |
+| `remote-pool/` | 远程 Camoufox 浏览器池独立部署代码：网关（`camoufox_gateway.py`）、单实例 worker、客户端 SDK、frp 隧道模板、`API.md`、26 节点结构示例（`nodes.json.example`）。**注意：v6 起空间不再监控远程池**，这里只是独立部署代码，见下文 |
 | `video-jobs/job-3/` | 一个完整实例：10 秒金毛雪地一镜到底，三段分账号生成再拼接 |
 
 ## 第 1 步：建空间（5 分钟）
 
-1. 打开 `replica-pack/视频提示词生成空间复刻包-v5.md`，把里面的整段指令
+1. 打开 `replica-pack/视频提示词生成空间复刻包-v6.md`，把里面的整段指令
    粘贴给自己的 Muse 发送。
 2. Muse 会建出「视频提示词生成空间」：提示词库 205 条、68 位作者、13 个类别，
    导入后核对总数是 205 条。
@@ -151,7 +161,14 @@ ffmpeg -f concat -safe 0 -i list.txt -c copy final-10s.mp4
   用真实验证码走完发码→输码全程（按设计不主动发码测试，下次有账号
   真实掉线时验证）。
 
-### v5 新增：调度器 Phase A、看门狗自动重拨、Worker 监控
+### v6 变化：Worker 监控移除、账号 2 BLOCKED、局域网部署方向
+
+- **Worker 监控已从空间彻底移除（2026-12-10 14:05）**：Worker 监控页签与页面、11 个 remotePool 后端 action、`remote_pool_settings`（两池 API Key）、`remote_pool_nodes`（26 节点）、`remote_pool_snapshots` 三张表全部删除，Key 与数据不可恢复。线上 action 清单实测 70 个，无 remotePool action（见 `space/ACTIONS.md`）。**不要按 v5 复刻包重建监控页签**；v5 的 Worker 监控内容在 v6 复刻包里已改为“已移除”。
+- `remote-pool/` 现状：只剩独立网关部署代码，不再被空间监控。远程池本身没有关停，如需单独部署按 `remote-pool/README.md` 走独立流程。网关地址 `8.137.162.154` 在 v5 里有意保留为部署端点（不是代理出口 IP），下版是否换成占位符尚未决定，v6 保持原样。
+- **账号 2 BLOCKED（2026-12-10 16:50 CST 起）**：看门狗连续 3 次重启失败后停手。根因是订阅凭证被拒——3 个 CTCU 节点共用同一上游服务器与同一个订阅 UUID，VLESS 层返回 authentication required；换两个空闲 CTCU 节点同样失败。换节点修不了，恢复需重新拉取订阅刷新参数（UUID 可能已轮换）+ 可用内存 ≥500MB，再手动清除 blocked 标记后重启。账号 4 预分配节点（日本高速04）同属订阅凭证失效一类故障；账号 4/5 登录邮箱仍未拿到。
+- **局域网部署方向（v6 新增，设计书已交付、未实施）**：`局域网部署设计书.md`（1441 行，2026-12-10 交付，随部署包另行交付，不在本仓库内）——Linux（192.168.1.249）只跑 web 服务，Windows（192.168.1.209）跑订阅导入、VLESS 转本地 SOCKS5 + AliasMode + 调度器；队列在 Linux web 服务数据库里，Windows 调度器拉取模式取任务。实施前先按设计书附录 D 的 13 项未核实清单逐项核对。未决：设计书里仍保留旧宿主机 Camoufox 池的 `linux` 执行器路由，是否彻底去掉旧池、只留 Windows 池，部署者自行决定。
+
+### v5 新增（保留）：调度器 Phase A、看门狗自动重拨
 
 - 调度器 Phase A（`account-pool/PHASE5_REPORT.md`、`POOL_SCHEDULING_DESIGN.md`）：
   自适应 MAX_ACTIVE（可用内存 ≥600MB 才能唤醒，上限 6）、排队等待
@@ -161,14 +178,14 @@ ffmpeg -f concat -safe 0 -i list.txt -c copy final-10s.mp4
 - 看门狗自动重拨（`daemon_watchdog.py`）：宿主机重启后，守护进程掉线
   且代理端口不监听时自动重拨代理再重启守护进程；2026-12-09 的 3 次
   重启均实测恢复成功。
-- Worker 监控已合并进提示词空间（新增「Worker 监控」页签）：远程
+- Worker 监控（v5 时曾合并进空间，v6 已移除，见上文 v6 变化）：当时是远程
   Camoufox 浏览器池（池 A 新网关上限 40、池 B 已更新上限 20）的监控 +
-  管理 + 26 节点快绑；部署代码在 `remote-pool/`。B 池管理接口已实测
-  可用（扩容 added=1、释放 released=1）。会话操作（打开 URL、截图、
-  关闭会话）明确不做。
-- 账号 2 已换到订阅内最快的 CTCU 日本节点（日本高速02）；账号 4/5
-  拨号与指纹预设就绪，仍缺登录邮箱，且 4 号预分配节点已死、登录前
-  需先换空闲节点。
+  管理 + 26 节点快绑；B 池管理接口当时已实测可用（扩容 added=1、
+  释放 released=1）。会话操作（打开 URL、截图、关闭会话）当时明确不做。
+- 账号 2 曾换到订阅内最快的 CTCU 日本节点（日本高速02），2026-12-10 16:50 CST
+  起因订阅凭证被拒进入 BLOCKED（见上文 v6 变化）；账号 4/5
+  拨号与指纹预设就绪，仍缺登录邮箱，且 4 号预分配节点同属订阅凭证失效、
+  登录前需等订阅刷新后再换已验证的空闲节点。
 
 ## 派发规则
 
